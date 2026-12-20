@@ -52,11 +52,16 @@ def _count(out, c, cnt):
         out.extend(str(cnt).encode())
 
 
+_CHUNKS = {}
+
+
 def _run_end(s, pos, c):
     """End index of the run of byte c that covers pos, skipping in chunks."""
     end = pos
     for size in (4096, 1024, 256, 64, 16):
-        chunk = bytes([c]) * size
+        chunk = _CHUNKS.get((c, size))
+        if chunk is None:
+            chunk = _CHUNKS[(c, size)] = bytes([c]) * size
         while s[end:end + size] == chunk:
             end += size
     n = len(s)
